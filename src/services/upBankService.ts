@@ -43,6 +43,19 @@ export class UpBankService {
 
       // Get transaction details from UpBank API
       const transaction = await this.getTransaction(transactionId);
+
+      // UpBank sends webhooks for every account the token can see (personal, joint, savers),
+      // so only import transactions from the accounts we were told to.
+      const upBankAccountId = transaction.data.relationships.account?.data?.id;
+      const allowedAccountIds = config.upBankAccountIds;
+      if (allowedAccountIds && (!upBankAccountId || !allowedAccountIds.includes(upBankAccountId))) {
+        logger.info('Ignoring transaction from UpBank account not in UPBANK_ACCOUNT_IDS', {
+          transactionId,
+          upBankAccountId,
+        });
+        return null;
+      }
+
       return this.convertUpBankToActualTransaction(transaction);
     } catch (error) {
       logger.error('Error processing UpBank webhook:', error);

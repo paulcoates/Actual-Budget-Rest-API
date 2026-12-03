@@ -83,6 +83,7 @@ services:
 | `UPBANK_WEBHOOK_SECRET` | UpBank webhook signature verification secret | - |
 | `DEFAULT_ACCOUNT_ID` | Default account for UpBank transactions | - |
 | `UPBANK_ACCOUNT_MAP` | JSON mapping of UpBank account IDs to Actual account IDs | - |
+| `UPBANK_ACCOUNT_IDS` | Comma-separated UpBank account IDs to import from. Transactions from any other account are ignored. Leave unset to import from every account | - |
 | `UPBANK_VERIFY_WEBHOOK_SIGNATURE` | Verify UpBank webhook signature (set to `false` for local dev only) | `true` |
 | `LOG_SENSITIVE_DATA` | Log request bodies and other sensitive data | `false` |
 ## API Endpoints
