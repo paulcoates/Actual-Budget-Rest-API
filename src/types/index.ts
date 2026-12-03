@@ -86,6 +86,7 @@ export interface Config {
   upBankWebhookSecret?: string | undefined;
   defaultAccountId?: string | undefined;
   upBankAccountMap?: Record<string, string> | undefined;
+  upBankAccountIds?: string[] | undefined;
   verifyUpBankWebhookSignature: boolean;
   logSensitiveData: boolean;
 }

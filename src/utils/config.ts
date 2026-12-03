@@ -25,6 +25,14 @@ const parseUpBankAccountMap = (): Record<string, string> | undefined => {
   }
 };
 
+const parseUpBankAccountIds = (): string[] | undefined => {
+  const ids = (process.env.UPBANK_ACCOUNT_IDS || '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => id.length > 0);
+  return ids.length > 0 ? ids : undefined;
+};
+
 const parseBoolean = (value: string | undefined, defaultValue: boolean): boolean => {
   if (value == null) {
     return defaultValue;
@@ -49,6 +57,7 @@ export const config: Config = {
   upBankWebhookSecret: process.env.UPBANK_WEBHOOK_SECRET,
   defaultAccountId: process.env.DEFAULT_ACCOUNT_ID,
   upBankAccountMap: parseUpBankAccountMap(),
+  upBankAccountIds: parseUpBankAccountIds(),
   verifyUpBankWebhookSignature: parseBoolean(process.env.UPBANK_VERIFY_WEBHOOK_SIGNATURE, true),
   logSensitiveData: parseBoolean(process.env.LOG_SENSITIVE_DATA, false),
 };

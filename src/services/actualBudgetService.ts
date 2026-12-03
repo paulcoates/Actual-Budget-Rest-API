@@ -1,11 +1,25 @@
+import fs from 'fs';
+import path from 'path';
 // v26.4.0 exposes TypeScript source through transitive types; use runtime import to avoid compiling dependency internals.
 const actual: any = require('@actual-app/api');
+// @actual-app/api's "exports" map hides package.json, so find it on disk from the resolved entry point.
 const actualApiPackage: { version: string } = (() => {
   try {
-    return require('@actual-app/api/package.json');
+    let dir = path.dirname(require.resolve('@actual-app/api'));
+    while (dir !== path.dirname(dir)) {
+      const candidate = path.join(dir, 'package.json');
+      if (fs.existsSync(candidate)) {
+        const pkg = JSON.parse(fs.readFileSync(candidate, 'utf8'));
+        if (pkg.name === '@actual-app/api' && typeof pkg.version === 'string') {
+          return { version: pkg.version };
+        }
+      }
+      dir = path.dirname(dir);
+    }
   } catch {
-    return { version: 'unknown' };
+    // fall through
   }
+  return { version: 'unknown' };
 })();
 import { ActualServiceError, ActualServiceHealth, Transaction } from '../types';
 import { config } from '../utils/config';

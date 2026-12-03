@@ -108,6 +108,64 @@ describe('UpBankService', () => {
     expect(result?.account_id).toBe('actual-account-1');
   });
 
+  describe('UPBANK_ACCOUNT_IDS allowlist', () => {
+    const mockFetchTransaction = () => {
+      (global as any).fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        json: async () => makeTransaction(),
+      });
+    };
+
+    afterEach(() => {
+      delete process.env.UPBANK_ACCOUNT_IDS;
+    });
+
+    it('skips transactions from UpBank accounts not in the allowlist', async () => {
+      process.env.UPBANK_ACCOUNT_IDS = 'up-account-joint';
+
+      const { UpBankService } = await import('../services/upBankService');
+      mockFetchTransaction();
+
+      const result = await UpBankService.getInstance().processWebhook(makeWebhook() as any);
+      expect(result).toBeNull();
+    });
+
+    it('imports transactions from UpBank accounts in the allowlist', async () => {
+      process.env.UPBANK_ACCOUNT_IDS = ' up-account-joint , up-account-1 ';
+
+      const { UpBankService } = await import('../services/upBankService');
+      mockFetchTransaction();
+
+      const result = await UpBankService.getInstance().processWebhook(makeWebhook() as any);
+      expect(result?.account_id).toBe('actual-account-default');
+    });
+
+    it('skips unlisted accounts even when they have an account mapping', async () => {
+      process.env.UPBANK_ACCOUNT_IDS = 'up-account-joint';
+      process.env.UPBANK_ACCOUNT_MAP = JSON.stringify({
+        'up-account-1': 'actual-account-1',
+      });
+
+      const { UpBankService } = await import('../services/upBankService');
+      mockFetchTransaction();
+
+      const result = await UpBankService.getInstance().processWebhook(makeWebhook() as any);
+      expect(result).toBeNull();
+    });
+
+    it('imports from every account when the allowlist is empty', async () => {
+      process.env.UPBANK_ACCOUNT_IDS = ' , ';
+
+      const { UpBankService } = await import('../services/upBankService');
+      mockFetchTransaction();
+
+      const result = await UpBankService.getInstance().processWebhook(makeWebhook() as any);
+      expect(result?.account_id).toBe('actual-account-default');
+    });
+  });
+
   it('returns null for non-transaction webhooks', async () => {
     const { UpBankService } = await import('../services/upBankService');
     const service = UpBankService.getInstance();
